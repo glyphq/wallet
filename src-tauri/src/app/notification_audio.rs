@@ -35,7 +35,7 @@ fn sound_bytes(sound: &str) -> Option<&'static [u8]> {
 fn play_blocking(bytes: &'static [u8], volume: f32) -> Result<(), String> {
     let sink = rodio::DeviceSinkBuilder::open_default_sink()
         .map_err(|error| format!("audio device unavailable: {error}"))?;
-    let player = rodio::Player::connect_new(&sink.mixer());
+    let player = rodio::Player::connect_new(sink.mixer());
     player.set_volume(volume);
     let source = rodio::Decoder::try_from(Cursor::new(bytes))
         .map_err(|error| format!("notification sound decode failed: {error}"))?;
