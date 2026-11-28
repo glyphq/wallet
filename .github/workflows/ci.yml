@@ -1,8 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches: [main, prerelease]
   pull_request:
     branches: [main, prerelease]
   merge_group:
@@ -106,7 +104,6 @@ jobs:
 
   linux-package-smoke:
     name: Linux packages start from a clean profile
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
@@ -170,7 +167,6 @@ jobs:
 
   rust-desktop-platforms:
     name: Rust check (${{ matrix.os }})
-    if: github.event_name != 'pull_request'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
