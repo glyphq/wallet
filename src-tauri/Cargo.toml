@@ -57,7 +57,7 @@ windows = { version = "0.58", features = ["Security_Credentials_UI", "Win32_Secu
 # deprecated libayatana-appindicator dependency used by Tauri's tray backend.
 ksni = { version = "0.3.6", features = ["blocking"] }
 # Positions the notification overlay on Wayland and keeps it out of tiling layouts.
-gtk-layer-shell = { version = "0.8", features = ["v0_5"] }
+gtk-layer-shell = { version = "0.8", features = ["v0_5", "v0_6"] }
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 tauri = { version = "2", features = ["tray-icon"] }
