@@ -41,15 +41,20 @@ const requestReleaseIfMutable = (reason) => {
     );
     return;
   }
+  if (state === "draft") {
+    console.log(
+      `${reason}; draft release ${tag} already exists, skipping automatic dispatch (manual retry remains available)`
+    );
+    return;
+  }
   writeFileSync(".release-requested", `${tag}\n`);
-  console.log(
-    `${reason}; release ${tag} is ${state}, release can be safely retried`
-  );
+  console.log(`${reason}; release ${tag} is missing, requesting release dispatch`);
 };
 
-// Existing tags are immutable and must never be moved by automation. If the
-// corresponding release is missing or still draft, request a release retry.
-// If the release is already published, the current version is already done.
+// Existing tags are immutable and must never be moved by automation. Request
+// a release only when none exists. Published releases are done, and a draft
+// means a release workflow already started; retrying it from every later main
+// push would queue duplicate builds. Failed drafts stay manual-retry only.
 const remoteTag = spawnSync(
   "git",
   ["ls-remote", "--exit-code", "--tags", "origin", `refs/tags/${tag}`],
