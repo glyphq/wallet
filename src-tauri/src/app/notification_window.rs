@@ -113,7 +113,7 @@ fn configure_wayland_layer(window: &tauri::WebviewWindow, position: &str) -> Res
     use std::time::Duration;
 
     let (tx, rx) = mpsc::channel();
-    let window = window.clone();
+    let target = window.clone();
     let position = position.to_owned();
     window
         .run_on_main_thread(move || {
@@ -121,7 +121,7 @@ fn configure_wayland_layer(window: &tauri::WebviewWindow, position: &str) -> Res
                 if !gtk_layer_shell::is_supported() {
                     return Ok(false);
                 }
-                let gtk = window.gtk_window().map_err(|error| error.to_string())?;
+                let gtk = target.gtk_window().map_err(|error| error.to_string())?;
                 if !gtk.is_layer_window() {
                     gtk.init_layer_shell();
                     gtk.set_namespace("glyph-notification");
