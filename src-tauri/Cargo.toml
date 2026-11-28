@@ -47,6 +47,7 @@ num-traits = "0.2"
 zeroize = "1.8"
 tauri-plugin-autostart = "2.5.1"
 tauri-plugin-device-info = "1.0.1"
+rodio = { version = "0.23", default-features = false, features = ["playback", "wav"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows = { version = "0.58", features = ["Security_Credentials_UI", "Win32_Security_Credentials", "Win32_Foundation"] }
@@ -55,6 +56,8 @@ windows = { version = "0.58", features = ["Security_Credentials_UI", "Win32_Secu
 # Implements the freedesktop StatusNotifierItem protocol directly, without the
 # deprecated libayatana-appindicator dependency used by Tauri's tray backend.
 ksni = { version = "0.3.6", features = ["blocking"] }
+# Positions the notification overlay on Wayland and keeps it out of tiling layouts.
+gtk-layer-shell = "0.8"
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 tauri = { version = "2", features = ["tray-icon"] }

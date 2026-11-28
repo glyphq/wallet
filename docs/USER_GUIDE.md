@@ -46,6 +46,8 @@ The universal application supports Apple Silicon and Intel Macs. Protocol links 
 - AppImage bundles much of the GTK/WebKit stack but still uses the host graphics stack. Driver and compositor differences can affect rendering.
 - The AppImage keeps WebKitGTK compositing enabled and uses its shared-memory DMA-BUF transport by default. If startup or rendering fails, launch it with `GLYPH_WEBKIT_RENDERER=legacy` for the older software path, or `GLYPH_WEBKIT_RENDERER=native` to leave WebKit's own renderer selection untouched. Explicit WebKit renderer environment variables take precedence.
 - On Wayland sessions, the AppImage runs through the native Wayland backend instead of XWayland so fractional scaling and window constraints match the compositor. X11 remains a fallback; set `GDK_BACKEND=x11` to force XWayland if native Wayland renders poorly on your driver.
+- Compositors with wlr-layer-shell support, including Niri, Hyprland, and Sway, place notification cards on an overlay surface anchored to the selected screen corner. Compositors without layer-shell use the normal always-on-top window fallback.
+- Notification sounds are decoded and played by the native process, not by WebKit's media stack.
 - Fixed-size windows are treated as floating by Niri. Hyprland also floats windows whose maximum size is smaller than a tile.
 - Glyph detects WSLg and disables WebKit compositing and DMABUF there to avoid known rendering failures.
 

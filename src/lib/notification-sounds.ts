@@ -1,9 +1,4 @@
-import sentSound from "@/assets/sounds/01_glyph_terminal_transaction_sent.wav";
-import receivedSound from "@/assets/sounds/02_glyph_terminal_transaction_received.wav";
-import confirmedSound from "@/assets/sounds/03_glyph_terminal_transaction_confirmed.wav";
-import expiredSound from "@/assets/sounds/04_glyph_terminal_transaction_expired.wav";
-import pairRequestSound from "@/assets/sounds/05_glyph_terminal_account_pair_request.wav";
-import interactionRequestSound from "@/assets/sounds/06_glyph_terminal_account_interaction_request.wav";
+import { invoke } from "@tauri-apps/api/core";
 import { usePersistedStore } from "@/store/persisted";
 import type { NotificationEventKind, NotificationSoundVolume } from "@/store/persisted";
 
@@ -15,22 +10,11 @@ export type NotificationSoundKey =
   | "pair-request"
   | "interaction-request";
 
-const SOUNDS: Record<NotificationSoundKey, string> = {
-  sent: sentSound,
-  received: receivedSound,
-  confirmed: confirmedSound,
-  expired: expiredSound,
-  "pair-request": pairRequestSound,
-  "interaction-request": interactionRequestSound,
-};
-
 const VOLUMES: Record<NotificationSoundVolume, number> = {
   low: 0.35,
   medium: 0.65,
   high: 1,
 };
-
-let activeAudio: HTMLAudioElement | null = null;
 
 /** Maps a notification kind to the corresponding terminal sound. */
 export function notificationSoundForKind(kind: NotificationEventKind, body = ""): NotificationSoundKey | null {
@@ -55,10 +39,6 @@ export function notificationSoundForKind(kind: NotificationEventKind, body = "")
   }
 }
 
-export function notificationSoundSource(key: NotificationSoundKey): string {
-  return SOUNDS[key];
-}
-
 export function notificationSoundGain(volume: NotificationSoundVolume): number {
   return VOLUMES[volume] ?? VOLUMES.medium;
 }
@@ -66,13 +46,12 @@ export function notificationSoundGain(volume: NotificationSoundVolume): number {
 /** Plays a sample sound from the notification settings screen. */
 export function previewNotificationSound(): void {
   const settings = usePersistedStore.getState().settings;
-  if (!settings.notificationSoundsEnabled || typeof Audio === "undefined") return;
+  if (!settings.notificationSoundsEnabled) return;
   try {
-    activeAudio?.pause();
-    const audio = new Audio(SOUNDS.confirmed);
-    audio.volume = notificationSoundGain(settings.notificationSoundVolume);
-    activeAudio = audio;
-    void audio.play().catch(() => {});
+    void invoke("play_notification_sound", {
+      sound: "confirmed",
+      volume: notificationSoundGain(settings.notificationSoundVolume),
+    }).catch(() => {});
   } catch {
     // Best effort; the settings screen remains usable without audio output.
   }

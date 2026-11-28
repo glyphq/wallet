@@ -75,6 +75,8 @@
     "allow-reveal-seed-with-biometric",
     "allow-disable-biometric",
     "allow-copy-session-seed",
-    "allow-show-notification-window"
+    "allow-show-notification-window",
+    "allow-update-notification-progress",
+    "allow-play-notification-sound"
   ]
 }

@@ -20,7 +20,7 @@ interface NotificationPayload {
   maxVisible: number;
   theme: "dark" | "light";
   position: "top-left" | "top-right" | "bottom-left" | "bottom-right";
-  soundUrl?: string | null;
+  soundKey?: string | null;
   soundVolume?: number;
   progress?: number;
   resolved?: boolean;
@@ -287,20 +287,16 @@ function NotificationCard({
 export function NotificationOverlay() {
   const [notifications, setNotifications] = useState<NotificationPayload[]>([]);
   const [position, setPosition] = useState<NotificationPayload["position"]>("bottom-right");
-  const activeAudioRef = useRef<HTMLAudioElement | null>(null);
   const terminalSoundedRef = useRef<Set<string>>(new Set());
 
   const playSound = useCallback((notification: NotificationPayload) => {
-    if (!notification.soundUrl || typeof Audio === "undefined") return;
-    try {
-      activeAudioRef.current?.pause();
-      const audio = new Audio(notification.soundUrl);
-      audio.volume = Math.min(1, Math.max(0, notification.soundVolume ?? 0.65));
-      activeAudioRef.current = audio;
-      void audio.play().catch(() => {});
-    } catch {
+    if (!notification.soundKey) return;
+    void invoke("play_notification_sound", {
+      sound: notification.soundKey,
+      volume: Math.min(1, Math.max(0, notification.soundVolume ?? 0.65)),
+    }).catch(() => {
       // Audio is best effort; the card must still render if output is unavailable.
-    }
+    });
   }, []);
 
   useEffect(() => {
@@ -379,7 +375,6 @@ export function NotificationOverlay() {
       active = false;
       unlisten?.();
       unlistenProgress?.();
-      activeAudioRef.current?.pause();
     };
   }, [playSound]);
 

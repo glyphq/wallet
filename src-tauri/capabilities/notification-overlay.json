@@ -9,6 +9,8 @@
     "opener:allow-default-urls",
     "allow-get-pending-notifications",
     "allow-layout-notification-overlay",
-    "allow-dismiss-notification"
+    "allow-dismiss-notification",
+    "allow-update-notification-progress",
+    "allow-play-notification-sound"
   ]
 }

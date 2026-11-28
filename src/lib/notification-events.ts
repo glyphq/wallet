@@ -4,7 +4,6 @@ import { recordRuntimeIssue } from "@/lib/runtime-issues";
 import {
   notificationSoundForKind,
   notificationSoundGain,
-  notificationSoundSource,
 } from "@/lib/notification-sounds";
 import { usePersistedStore, type NotificationEvent, type NotificationEventKind } from "@/store/persisted";
 
@@ -68,7 +67,7 @@ export async function publishNotificationEvent(
     return { ok: false, state: "locked", message: "Notifications are suppressed while the wallet is locked." };
   }
   const sound = notificationSoundForKind(event.kind, event.body);
-  const soundUrl = settings.notificationSoundsEnabled && sound ? notificationSoundSource(sound) : null;
+  const soundKey = settings.notificationSoundsEnabled && sound ? sound : null;
   try {
     await invoke("show_notification_window", {
       notification: {
@@ -82,7 +81,7 @@ export async function publishNotificationEvent(
         maxVisible: settings.notificationMaxVisible,
         theme: settings.themeMode,
         position: settings.notificationPosition,
-        soundUrl,
+        soundKey,
         soundVolume: notificationSoundGain(settings.notificationSoundVolume),
         progress: event.txHash && event.kind === "sent" ? 30 : 100,
         etaSeconds: event.etaSeconds ?? null,

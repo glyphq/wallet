@@ -47,7 +47,7 @@ The frontend and Tauri development build require:
 
 ```sh
 sudo apt update
-sudo apt install build-essential libwebkit2gtk-4.1-dev libdbus-1-dev
+sudo apt install build-essential libwebkit2gtk-4.1-dev libdbus-1-dev libasound2-dev libgtk-layer-shell-dev
 ```
 
 To build Linux AppImage, Debian, and RPM packages, also install:
@@ -714,7 +714,7 @@ The expected binaries normally live under `~/.cargo/bin`. Reorder `PATH` if a di
 
 ### Linux WebKit build errors
 
-Confirm `libwebkit2gtk-4.1-dev` and `libdbus-1-dev` are installed. For packaging errors, also confirm the SVG, patching, RPM, and XDG tools listed in the prerequisite section.
+Confirm `libwebkit2gtk-4.1-dev`, `libdbus-1-dev`, `libasound2-dev`, and `libgtk-layer-shell-dev` are installed. For packaging errors, also confirm the SVG, patching, RPM, and XDG tools listed in the prerequisite section.
 
 ### Linux tray icon missing
 
