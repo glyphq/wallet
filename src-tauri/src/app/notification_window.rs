@@ -34,7 +34,7 @@ pub struct NotificationPayload {
     pub theme: String,
     pub position: String,
     #[serde(default)]
-    pub sound_url: Option<String>,
+    pub sound_key: Option<String>,
     #[serde(default = "default_sound_volume")]
     pub sound_volume: f64,
     #[serde(default = "default_progress")]
@@ -97,6 +97,54 @@ impl NotificationOverlayState {
             .unwrap_or_else(|e| e.into_inner())
             .clone()
     }
+}
+
+/// Pins the overlay to a screen corner as a Wayland layer surface.
+///
+/// Wayland compositors ignore absolute window positions. Tiling compositors
+/// also place normal windows in the layout, which centers or tiles the overlay.
+/// A layer surface stays floating and screen-anchored. Returns false on X11,
+/// GNOME, or any compositor without wlr-layer-shell so the caller can fall back
+/// to the native position path.
+#[cfg(target_os = "linux")]
+fn configure_wayland_layer(window: &tauri::WebviewWindow, position: &str) -> Result<bool, String> {
+    use gtk_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    let (tx, rx) = mpsc::channel();
+    let target = window.clone();
+    let position = position.to_owned();
+    window
+        .run_on_main_thread(move || {
+            let result = (|| -> Result<bool, String> {
+                if !gtk_layer_shell::is_supported() {
+                    return Ok(false);
+                }
+                let gtk = target.gtk_window().map_err(|error| error.to_string())?;
+                if !gtk.is_layer_window() {
+                    gtk.init_layer_shell();
+                    gtk.set_namespace("glyph-notification");
+                    gtk.set_layer(Layer::Overlay);
+                    gtk.set_keyboard_mode(KeyboardMode::None);
+                    gtk.set_exclusive_zone(-1);
+                }
+                let right = position.ends_with("right");
+                let bottom = position.starts_with("bottom");
+                gtk.set_anchor(Edge::Left, !right);
+                gtk.set_anchor(Edge::Right, right);
+                gtk.set_anchor(Edge::Top, !bottom);
+                gtk.set_anchor(Edge::Bottom, bottom);
+                for edge in [Edge::Left, Edge::Right, Edge::Top, Edge::Bottom] {
+                    gtk.set_layer_shell_margin(edge, SCREEN_MARGIN as i32);
+                }
+                Ok(true)
+            })();
+            let _ = tx.send(result);
+        })
+        .map_err(|error| error.to_string())?;
+    rx.recv_timeout(Duration::from_secs(2))
+        .map_err(|_| "timed out configuring the notification layer".to_string())?
 }
 
 fn overlay_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
@@ -183,7 +231,7 @@ pub fn dismiss_notification(state: State<'_, NotificationOverlayState>, id: Stri
 
 /// Resizes and anchors the overlay after its visible stack changes.
 #[tauri::command]
-pub fn layout_notification_overlay(
+pub async fn layout_notification_overlay(
     app: AppHandle,
     state: State<'_, NotificationOverlayState>,
     count: usize,
@@ -198,35 +246,42 @@ pub fn layout_notification_overlay(
     let position = state.position();
     let visible = count.min(5) as f64;
     let height = WINDOW_PADDING * 2.0 + visible * CARD_HEIGHT + (visible - 1.0).max(0.0) * CARD_GAP;
+    #[cfg(target_os = "linux")]
+    let wayland_layer = configure_wayland_layer(&window, &position).unwrap_or(false);
+    #[cfg(not(target_os = "linux"))]
+    let wayland_layer = false;
+
     window
         .set_size(LogicalSize::new(WINDOW_WIDTH, height))
         .map_err(|error| error.to_string())?;
 
-    let monitor = app
-        .get_webview_window("main")
-        .and_then(|main| main.current_monitor().ok().flatten())
-        .or_else(|| window.current_monitor().ok().flatten())
-        .or_else(|| window.primary_monitor().ok().flatten());
-    let Some(monitor) = monitor else {
-        return Ok(());
-    };
-    let scale = monitor.scale_factor();
-    let work = monitor.work_area();
-    let width = WINDOW_WIDTH * scale;
-    let height = height * scale;
-    let margin = SCREEN_MARGIN * scale;
-    let x = if position.ends_with("right") {
-        f64::from(work.position.x) + f64::from(work.size.width) - width - margin
-    } else {
-        f64::from(work.position.x) + margin
-    };
-    let y = if position.starts_with("bottom") {
-        f64::from(work.position.y) + f64::from(work.size.height) - height - margin
-    } else {
-        f64::from(work.position.y) + margin
-    };
-    window
-        .set_position(PhysicalPosition::new(x.round() as i32, y.round() as i32))
-        .map_err(|error| error.to_string())?;
+    if !wayland_layer {
+        let monitor = app
+            .get_webview_window("main")
+            .and_then(|main| main.current_monitor().ok().flatten())
+            .or_else(|| window.current_monitor().ok().flatten())
+            .or_else(|| window.primary_monitor().ok().flatten());
+        let Some(monitor) = monitor else {
+            return Ok(());
+        };
+        let scale = monitor.scale_factor();
+        let work = monitor.work_area();
+        let width = WINDOW_WIDTH * scale;
+        let height = height * scale;
+        let margin = SCREEN_MARGIN * scale;
+        let x = if position.ends_with("right") {
+            f64::from(work.position.x) + f64::from(work.size.width) - width - margin
+        } else {
+            f64::from(work.position.x) + margin
+        };
+        let y = if position.starts_with("bottom") {
+            f64::from(work.position.y) + f64::from(work.size.height) - height - margin
+        } else {
+            f64::from(work.position.y) + margin
+        };
+        window
+            .set_position(PhysicalPosition::new(x.round() as i32, y.round() as i32))
+            .map_err(|error| error.to_string())?;
+    }
     window.show().map_err(|error| error.to_string())
 }

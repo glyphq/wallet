@@ -108,6 +108,8 @@ main() {
   [[ "$version" == "$EXPECTED_VERSION" ]] || die "Debian package version is $version, expected $EXPECTED_VERSION"
   [[ "$architecture" == "amd64" ]] || die "Debian package architecture is $architecture, expected amd64"
   grep -Eqi 'libwebkit2gtk-4[.]1-0' <<<"$depends" || die "Debian package is missing WebKit runtime dependency"
+  grep -Eqi 'libgtk-layer-shell0' <<<"$depends" || die "Debian package is missing gtk-layer-shell runtime dependency"
+  grep -Eqi 'libasound2' <<<"$depends" || die "Debian package is missing ALSA runtime dependency"
   if grep -Eqi '(libappindicator3-1|libayatana-appindicator3-1)' <<<"$depends"; then
     die "Debian package still depends on deprecated AppIndicator runtime libraries"
   fi
@@ -126,6 +128,8 @@ main() {
   [[ -x "$extract_root/squashfs-root/AppRun" ]] || die "AppImage is missing AppRun"
   [[ -x "$extract_root/squashfs-root/usr/bin/glyph-wallet" ]] || die "AppImage is missing glyph-wallet"
   [[ -x "$extract_root/squashfs-root/usr/bin/glyph-link-broker" ]] || die "AppImage is missing glyph-link-broker"
+  find "$extract_root/squashfs-root" -type f -name 'libgtk-layer-shell.so.0*' -print -quit | grep -q . \
+    || die "AppImage is missing bundled libgtk-layer-shell"
 
   run_gui_smoke "appimage" "$WORKDIR/appimage-profile" \
     TMPDIR="$WORKDIR/appimage-tmp" APPIMAGE_EXTRACT_AND_RUN=1 "$appimage"

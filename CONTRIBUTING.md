@@ -24,7 +24,7 @@ On Ubuntu or Debian, the development build needs:
 
 ```sh
 sudo apt update
-sudo apt install build-essential libwebkit2gtk-4.1-dev libdbus-1-dev
+sudo apt install build-essential libwebkit2gtk-4.1-dev libdbus-1-dev libasound2-dev libgtk-layer-shell-dev
 ```
 
 Release packaging has additional platform requirements. See [docs/RELEASING.md](./docs/RELEASING.md) before changing or testing bundle production.

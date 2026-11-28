@@ -3,7 +3,7 @@
 
 use crate::{biometric, commands, session_crypto, store_crypto, wallet_crypto};
 
-use super::{launch, notification_window, plugins, setup, window};
+use super::{launch, notification_audio, notification_window, plugins, setup, window};
 
 pub(crate) fn run() {
     launch::configure_runtime();
@@ -61,6 +61,7 @@ pub(crate) fn run() {
             notification_window::get_pending_notifications,
             notification_window::dismiss_notification,
             notification_window::layout_notification_overlay,
+            notification_audio::play_notification_sound,
         ])
         .run(tauri::generate_context!())
         .expect("error while running glyph");

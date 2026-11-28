@@ -179,7 +179,7 @@ validate_appimage() {
       || die "AppImage is missing WebKit helper: $helper"
   done
 
-  for library in libwebkit2gtk-4.1.so.0 libjavascriptcoregtk-4.1.so.0 libsoup-3.0.so.0 libgtk-3.so.0; do
+  for library in libwebkit2gtk-4.1.so.0 libjavascriptcoregtk-4.1.so.0 libsoup-3.0.so.0 libgtk-3.so.0 libgtk-layer-shell.so.0; do
     find "$appdir/usr/lib" -type f -name "${library}*" -print -quit | grep -q . \
       || die "AppImage is missing bundled library: $library"
   done

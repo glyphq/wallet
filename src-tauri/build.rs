@@ -44,9 +44,11 @@ fn main() {
         "reveal_seed_with_biometric",
         "disable_biometric",
         "show_notification_window",
+        "update_notification_progress",
         "get_pending_notifications",
         "dismiss_notification",
         "layout_notification_overlay",
+        "play_notification_sound",
     ]);
 
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
